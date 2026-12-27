@@ -3,6 +3,8 @@ name: OPENCHUNK 续期
 # 只给 CF 挑战域名用的干净出口（站点出口不变）；留空自动忽略
 env:
   TURNSTILE_NODE_LINK: ${{ secrets.TURNSTILE_PROXY }}
+  # 站点本身也在 CF 盾后：整站（含 /cdn-cgi challenge-platform）一起分到干净出口
+  CF_SPLIT_DOMAINS: panel.openchunk.pl
 
 on:
   workflow_dispatch:
