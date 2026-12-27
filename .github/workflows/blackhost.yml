@@ -75,7 +75,9 @@ jobs:
         timeout-minutes: 10
         run: |
           # google-chrome / xvfb / jq 镜像自带；xdotool 兜底点击 + 中文字体
-          curl -fsSL --max-time 30 -o /tmp/ensure-apt.sh \
+          cp .github/scripts/ensure-apt.sh /tmp/ensure-apt.sh 2>/dev/null \
+            || cp workflow-repo/.github/scripts/ensure-apt.sh /tmp/ensure-apt.sh 2>/dev/null \
+            || curl -fsSL --max-time 30 --retry 3 --retry-delay 5 --retry-all-errors -o /tmp/ensure-apt.sh \
             https://raw.githubusercontent.com/aoi675145/akina/main/.github/scripts/ensure-apt.sh \
             || echo "::warning::ensure-apt.sh 拉取失败，依赖交给镜像自带"
           if [ -s /tmp/ensure-apt.sh ]; then
@@ -85,7 +87,9 @@ jobs:
           fi
           # apt 源不可达时的兜底：从本仓库 release 的 deb 资产解包（不碰 apt/DNS）
           if ! command -v xdotool >/dev/null 2>&1; then
-            curl -fsSL --max-time 30 -o /tmp/ensure-deb.sh \
+            cp .github/scripts/ensure-deb.sh /tmp/ensure-deb.sh 2>/dev/null \
+              || cp workflow-repo/.github/scripts/ensure-deb.sh /tmp/ensure-deb.sh 2>/dev/null \
+              || curl -fsSL --max-time 30 --retry 3 --retry-delay 5 --retry-all-errors -o /tmp/ensure-deb.sh \
               https://raw.githubusercontent.com/aoi675145/akina/main/.github/scripts/ensure-deb.sh \
               && bash /tmp/ensure-deb.sh --need "xdotool" --pkgs "libxdo3 xdotool" \
               || echo "::warning::ensure-deb.sh 兜底失败"

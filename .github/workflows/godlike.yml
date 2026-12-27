@@ -59,7 +59,9 @@ jobs:
           # 关键前提：ubuntu-24.04 镜像自带 xvfb / unzip / curl / wget / Google Chrome，
           # 依赖装不装由 ensure-apt.sh 按实际情况决定；apt 不通也不会把 job 拖死
           # （2026-11-10 02:30 那次就是 120s+240s 两把 apt 超时 → exit 124 → 后续全 skipped）。
-          curl -fsSL --max-time 30 -o /tmp/ensure-apt.sh \
+          cp .github/scripts/ensure-apt.sh /tmp/ensure-apt.sh 2>/dev/null \
+            || cp workflow-repo/.github/scripts/ensure-apt.sh /tmp/ensure-apt.sh 2>/dev/null \
+            || curl -fsSL --max-time 30 --retry 3 --retry-delay 5 --retry-all-errors -o /tmp/ensure-apt.sh \
             https://raw.githubusercontent.com/aoi675145/akina/main/.github/scripts/ensure-apt.sh \
             || echo "::warning::ensure-apt.sh 拉取失败，依赖交给镜像自带"
           if [ -s /tmp/ensure-apt.sh ]; then
