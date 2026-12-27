@@ -10,6 +10,12 @@ env:
 
 on:
   workflow_dispatch:
+    inputs:
+      debug:
+        description: '调试日志（详细诊断输出，平时不勾）'
+        type: boolean
+        required: false
+        default: false
   repository_dispatch:
     types: [openchunk]
 
@@ -108,6 +114,7 @@ jobs:
           PYTHONIOENCODING: utf-8
           OPENCHUNK: ${{ secrets.OPENCHUNK }}
           OPENCHUNK_SERVER: ${{ secrets.OPENCHUNK_SERVER }}
+          DEBUG_RENEW: ${{ inputs.debug }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
           IS_PROXY: ${{ env.IS_PROXY }}
