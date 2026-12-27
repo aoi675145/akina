@@ -11,6 +11,11 @@ jobs:
       actions: write
 
     steps:
+      - name: 📥 签出工作流仓库
+        uses: actions/checkout@v4
+        with:
+          path: workflow-repo
+
       - name: 🔍 Interval Check (Strict 4-day cycle)
         id: check
         run: |

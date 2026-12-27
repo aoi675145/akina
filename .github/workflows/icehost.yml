@@ -15,6 +15,11 @@ jobs:
       contents: write
 
     steps:
+      - name: 📥 签出工作流仓库
+        uses: actions/checkout@v4
+        with:
+          path: workflow-repo
+
       - name: 📥 拉取当前仓库
         uses: actions/checkout@v4
         with:
