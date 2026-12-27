@@ -90,7 +90,7 @@ jobs:
           fc-list 2>/dev/null | grep -qi wenquanyi \
             || { echo "::error::中文字体仍未装上：检查 releases/download/fonts 资产是否还在"; exit 1; }
 
-          pip install --retries 5 --timeout 60 -q 'requests[socks]' seleniumbase
+          pip install --retries 5 --timeout 60 -q 'requests[socks]' seleniumbase pyautogui
           seleniumbase install chromedriver
 
       - name: 🌐 设置代理 (sing-box)
