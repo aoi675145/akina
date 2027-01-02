@@ -141,6 +141,11 @@ jobs:
         timeout-minutes: 10
         continue-on-error: true
 
+      - name: 🗄️ apt 缓存权限回给 runner
+        # sudo apt 建的 lock/partial 是 root 的，cache 保存时 tar 读不了会 Failed to save
+        if: always()
+        run: sudo chown -R "$(id -un):$(id -gn)" "$HOME/aptcache" 2>/dev/null || true
+
       - name: ⚙️ 修复 DNS
         run: |
           sudo systemctl stop systemd-resolved 2>/dev/null || true
