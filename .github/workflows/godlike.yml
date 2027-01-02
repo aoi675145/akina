@@ -114,16 +114,31 @@ jobs:
           print('[INFO] Python 依赖校验通过')
           PY
 
+      - name: 🗄️ apt 缓存目录（cloudflare-warp 要拉 73 个包 128MB）
+        run: |
+          mkdir -p "$HOME/aptcache/partial"
+          echo "Dir::Cache::archives \"$HOME/aptcache\";" | sudo tee /etc/apt/apt.conf.d/99-aptcache >/dev/null
+
+      - name: 🗄️ 恢复 apt 缓存
+        uses: actions/cache@v4
+        with:
+          path: ~/aptcache
+          key: apt-cf-warp-2026.9.3927.0-${{ runner.os }}
+          restore-keys: |
+            apt-cf-warp-
+
       - name: 🌐 启用 WARP 网络
         # 恢复为 fscarmen 官方 action 的 client 模式（cloudflare-warp + warp+doh）。
         # wg-quick 直连在这些 runner 上 UDP 2408/4500/500 全部握手失败，
         # 半死隧道会把所有流量带进黑洞；client 模式自带多端口探测/回退，实测能连上。
-        # 加 5 分钟步骤超时 + 失败不阻断：万一安装/注册再卡住，回退直连继续跑。
+        # 超时 5→10 分钟 + 失败不阻断：cloudflare-warp 要拉 73 个包 128MB（含 webkit2gtk），
+        # 2027-01-02 10:01 慢源下 5 分钟整步骤超时（下到 59/60 个包被砍），WARP 没装上。
+        # 配合前面的 apt 缓存，正常轮次不再重新下载。
         uses: fscarmen/warp-on-actions@v1.3
         with:
           stack: dual
           mode: client
-        timeout-minutes: 5
+        timeout-minutes: 10
         continue-on-error: true
 
       - name: ⚙️ 修复 DNS
